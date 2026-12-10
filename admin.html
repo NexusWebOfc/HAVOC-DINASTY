@@ -74,7 +74,7 @@
         <button class="navbtn" data-page="noticias">▣ Notícias</button>
       </aside>
       <main>
-        <div class="config" id="configNotice"><strong>Configuração pendente:</strong> para ativar login, cadastro, edição e exclusão com dados compartilhados com o site público, é necessário conectar este painel a um projeto Supabase e criar as tabelas com políticas de segurança. A interface já está preparada visualmente; nenhuma senha administrativa está embutida no código.</div>
+        <div class="config" id="configNotice"><strong>Banco conectado.</strong> Acesso restrito a usuários cadastrados em admins_havoc. Use seu usuário criado no Supabase Authentication.</div>
         <section id="dashboardPage">
           <div class="page-head"><div><div class="eyebrow">Central de controle</div><h2>Visão geral</h2><p>Resumo administrativo da HAVOC DINASTY.</p></div></div>
           <div class="stats">
@@ -100,8 +100,8 @@
 <script>
   // INSIRA A URL E A CHAVE ANON/PUBLISHABLE DO SEU PROJETO SUPABASE APÓS CRIÁ-LO.
   // Nunca coloque a service_role key neste arquivo público.
-  const SUPABASE_URL = "COLE_A_URL_DO_SUPABASE";
-  const SUPABASE_ANON_KEY = "COLE_A_CHAVE_ANON_DO_SUPABASE";
+  const SUPABASE_URL = "https://shqmjdqggegkbuftkadv.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_K8ZvHA6EFDq06-wQVbnGbQ_ugPmU069";
   let db = null, currentPage = "dashboard", editingId = null, records = [];
 
   const schemas = {
@@ -124,14 +124,18 @@
 
   const loginView=document.getElementById("loginView"),appView=document.getElementById("appView");
   function setStatus(id,msg,ok=false){const el=document.getElementById(id);el.textContent=msg;el.className="status"+(ok?" ok":"")}
-  function showApp(user){loginView.classList.add("hidden");appView.classList.remove("hidden");document.getElementById("adminEmail").textContent=user?.email||"";showPage("dashboard")}
+  async function showApp(user){
+    const {data,error}=await db.from("admins_havoc").select("user_id").eq("user_id",user.id).maybeSingle();
+    if(error||!data){await db.auth.signOut();showLogin();setStatus("loginStatus","Esta conta não está autorizada como administradora.");return}
+    loginView.classList.add("hidden");appView.classList.remove("hidden");document.getElementById("adminEmail").textContent=user?.email||"";showPage("dashboard")
+  }
   function showLogin(){appView.classList.add("hidden");loginView.classList.remove("hidden")}
-  if(window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("ey")) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  if(window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_")) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
   document.getElementById("loginForm").addEventListener("submit",async e=>{
     e.preventDefault();if(!db){setStatus("loginStatus","Banco de dados ainda não configurado. É preciso conectar o Supabase.");return}
     const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
-    if(error){setStatus("loginStatus",error.message);return}setStatus("loginStatus","Login realizado.",true);showApp(data.user);
+    if(error){setStatus("loginStatus",error.message);return}await showApp(data.user);
   });
   document.getElementById("logoutBtn").addEventListener("click",async()=>{if(db)await db.auth.signOut();showLogin()});
   document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");showPage(b.dataset.page)}));
