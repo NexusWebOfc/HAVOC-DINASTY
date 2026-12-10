@@ -32,7 +32,7 @@ const toggle=$("toggleSelection");if(toggle)toggle.addEventListener("click",()=>
 const del=$("deleteSelected");if(del)del.addEventListener("click",async()=>{const ids=[...selectedIds];if(!ids.length)return;if(!confirm("Excluir definitivamente "+ids.length+" inscrição(ões)?"))return;del.disabled=true;const {data,error}=await db.from("inscricoes_havoc").delete().in("id",ids).select("id");if(error){msg("Erro ao excluir: "+error.message,true);del.disabled=false;return}selectedIds.clear();selectionMode=false;msg((data||[]).length+" inscrição(ões) excluída(s).");await load()});
 }
 function render(){
-const base=filter==="AguardandoAdicao"?rows.filter(r=>statusOf(r)==="aprovado"&&!alreadyAdded(r)&&!removed(r)):filter==="Removido"?rows.filter(removed):rows.filter(r=>statusOf(r)===status.toLowerCase());
+const base=filter==="AguardandoAdicao"?rows.filter(r=>statusOf(r)==="aprovado"&&!alreadyAdded(r)&&!removed(r)):filter==="Removido"?rows.filter(removed):rows.filter(r=>statusOf(r)===filter.toLowerCase());
 const term=norm(searchTerm),visible=base.filter(r=>(!term||norm(r.nick).includes(term)||norm(r.nome_completo).includes(term)||norm(r.jogador_id).includes(term))&&(!roleFilter||roleKey(r.funcao)===roleFilter));
 const counts=[["Total recebidas",rows.length],["Pendentes",rows.filter(r=>statusOf(r)==="pendente").length],["Aprovadas",rows.filter(r=>statusOf(r)==="aprovado").length],["Reprovadas",rows.filter(r=>statusOf(r)==="reprovado").length]];
 let html='<div class="stats">'+counts.map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("")+'</div>';
