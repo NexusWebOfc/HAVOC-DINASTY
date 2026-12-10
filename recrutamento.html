@@ -87,7 +87,7 @@ function showStep(index){
 function validateStep(index){
  const fields=Array.from(steps[index].querySelectorAll("input,select"));
  const invalid=fields.find(field=>!field.checkValidity());
- if(invalid){invalid.reportValidity();return false}
+ if(invalid){showStep(index);invalid.reportValidity();return false}
  return true;
 }
 back.addEventListener("click",()=>{if(currentStep>0){showStep(currentStep-1);form.scrollIntoView({behavior:"smooth",block:"start"})}});
