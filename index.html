@@ -24,6 +24,45 @@ h2{font-size:clamp(1.8rem,5vw,2.7rem);margin-top:5px}.about{max-width:760px;marg
 .loading,.empty{color:var(--muted);text-align:center;padding:20px}.notice{font-size:.8rem;color:var(--muted);text-align:center;margin-top:14px}
 footer{border-top:1px solid var(--line);text-align:center;padding:26px 18px;color:var(--muted);font-size:.85rem}footer strong{color:var(--text)}
 @media(max-width:760px){.nav{align-items:center;flex-direction:column;gap:13px;padding:12px 14px}.brand{align-self:flex-start}.brand img{width:40px;height:40px}nav{width:100%;max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:.72rem}nav a{min-height:42px;padding:6px 3px;border-radius:6px}.hero{min-height:72vh;padding:70px 18px}.guild-logo{width:min(160px,43vw);height:min(160px,43vw)}section{padding:65px 17px;scroll-margin-top:175px}.grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.card{padding:18px;min-height:120px}}@media(max-width:380px){nav{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.78rem}}
+
+/* Refinamento visual Nexus Web */
+:focus-visible{outline:2px solid #ff8295;outline-offset:3px}
+::selection{background:#a92740;color:#fff}
+header{background:rgba(8,10,15,.94);border-bottom-color:#492330}
+.nav{padding-top:16px;padding-bottom:16px}
+.brand img{box-shadow:0 0 0 4px #d92d4512,0 10px 26px #0008}
+nav a{font-weight:800;letter-spacing:.25px}
+nav a:focus-visible,.btn:focus-visible{outline-offset:3px}
+.hero{min-height:86vh;background:radial-gradient(ellipse at 50% 22%,#a3213d 0%,#4a1425 28%,#090b10 73%)}
+.hero:before,.hero:after{border-color:#ffffff1c}
+.guild-logo{filter:drop-shadow(0 14px 32px #000b)}
+.eyebrow{font-size:.72rem}
+.hero p{font-size:clamp(.98rem,2vw,1.12rem);line-height:1.8}
+.btn{min-height:48px;padding:13px 22px;box-shadow:0 8px 24px #d92d4528;transition:transform .2s,filter .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 13px 30px #d92d4538}
+.btn.secondary{box-shadow:none}
+section{padding-top:96px;padding-bottom:96px}
+.section-title{margin-bottom:44px}
+.section-title small{font-weight:850}
+.section-title h2{letter-spacing:-.8px}
+.about{font-size:1.06rem;line-height:1.9}
+.grid{gap:20px}
+.card{border-radius:14px;padding:25px;min-height:150px;background:linear-gradient(145deg,#1b2230,#10141d);border-color:#303b4d;box-shadow:0 14px 34px #0004}
+.card:hover{transform:translateY(-5px);border-color:#a8324b;box-shadow:0 18px 38px #0007}
+.card h3{font-size:1.08rem;overflow-wrap:anywhere}
+.card p{line-height:1.7}
+.tag{font-weight:850;letter-spacing:.5px;border:1px solid #7d2a40}
+.recruit{border-radius:20px;padding:clamp(32px,6vw,58px);background:radial-gradient(ellipse at 50% 0,#67243a,#1a131b 68%);border-color:#8b344d}
+footer{background:#080a0f}
+@media(max-width:760px){
+ .nav{padding:11px 13px}
+ .hero{min-height:76vh}
+ section{padding:70px 17px}
+ .grid{gap:13px}
+ .card{padding:18px;min-height:130px}
+ .actions .btn{width:100%;max-width:340px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
