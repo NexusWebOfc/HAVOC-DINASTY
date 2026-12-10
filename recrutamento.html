@@ -6,6 +6,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080a0f;--panel:#121824;--text:#f4f6fb;--muted:#9aa5b5;--line:#2a3546;--red:#e02f4f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#451421 0,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}.top{padding:18px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#0b0e15}.brand{font-weight:950;letter-spacing:2px;text-decoration:none;color:white}.brand span{color:#ff526d}.back{color:#cbd3df;text-decoration:none;font-size:.8rem;font-weight:800}.wrap{width:min(760px,100% - 28px);margin:32px auto 60px}.box{background:linear-gradient(145deg,#171e2b,#10141d);border:1px solid #603041;border-radius:18px;padding:clamp(20px,5vw,38px);box-shadow:0 24px 80px #0007}.eyebrow{color:#ff8295;letter-spacing:2.5px;font-size:.7rem;font-weight:900}.box h1{font-size:clamp(1.8rem,6vw,2.8rem);margin:10px 0}.box h1 span{color:#ff526d}.intro{color:#bdc7d5;line-height:1.6}.notice{background:#24141b;border:1px solid #693044;border-radius:10px;padding:14px;margin:18px 0;color:#e5cbd2;font-size:.87rem;line-height:1.55}.notice strong{color:#fff}.section{border-bottom:1px solid var(--line);padding:22px 0 8px;margin:8px 0}.section h2{font-size:.9rem;letter-spacing:1.4px;color:#ff8295;margin:0 0 12px}label{display:block;font-size:.76rem;font-weight:850;color:#cbd3df;margin:14px 0 7px}input,select{width:100%;padding:13px;background:#090e16;border:1px solid #344054;border-radius:9px;color:white;outline:none}input:focus,select:focus{border-color:#ff526d}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.submit{width:100%;border:0;border-radius:10px;padding:15px;margin-top:24px;background:linear-gradient(135deg,#e02f4f,#a91835);color:white;font-weight:950;letter-spacing:.5px}.submit:disabled{opacity:.55}.message{min-height:22px;text-align:center;margin:14px 0 0;color:#43d39a;font-size:.88rem}.message.error{color:#ff9aaa}.footer{text-align:center;color:#758197;padding:25px;font-size:.78rem}
+.step-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:25px 0 12px}
+.step-progress span{height:5px;border-radius:10px;background:#303a4a;transition:background .2s}
+.step-progress span.active,.step-progress span.done{background:linear-gradient(90deg,#e02f4f,#ff7188)}
+.step-caption{display:flex;justify-content:space-between;gap:8px;color:#8794a8;font-size:.68rem;font-weight:850;letter-spacing:.7px;margin-bottom:8px}
+.step-caption strong{color:#ff8295}
+.step-navigation{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.step-navigation button{min-height:46px;padding:0 18px;border-radius:9px;font-weight:900;border:1px solid #3a4658;background:#202a39;color:#fff}
+.step-navigation button.primary{border:0;background:linear-gradient(135deg,#e02f4f,#a91835)}
+.step-navigation button:disabled{opacity:.35;cursor:not-allowed}
+.section[hidden]{display:none!important}
+input:hover,select:hover{border-color:#59677c}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #ff8295;outline-offset:2px}
+.notice{box-shadow:inset 3px 0 #e02f4f}
+.box{border-radius:20px}
+@media(max-width:520px){.step-navigation button{flex:1}.step-caption{font-size:.61rem}}
 @media(max-width:520px){.two{grid-template-columns:1fr}.top{gap:10px}.back{font-size:.68rem}.box{padding:21px}}
 </style>
 </head>
@@ -15,7 +30,7 @@
 <p class="eyebrow">RECRUTAMENTO OFICIAL</p><h1>FAÇA PARTE DA <span>HAVOC</span></h1>
 <p class="intro">Mostre seu potencial e venha fortalecer nossa organização. Preencha todos os dados com atenção. A administração fará a avaliação da sua inscrição.</p>
 <div class="notice"><strong>ATENÇÃO, CANDIDATO</strong><br>Informe dados verdadeiros e mantenha seu WhatsApp disponível. Enviar a inscrição não garante aprovação automática. A participação nas guerras da guilda é obrigatória.</div>
-<form id="recruitmentForm">
+<form id="recruitmentForm" novalidate>
 <div class="section"><h2>01 / IDENTIFICAÇÃO DO JOGADOR</h2>
 <label>NOME COMPLETO *</label><input name="nome_completo" maxlength="100" required placeholder="Seu nome completo">
 <label>NICK NO FREE FIRE *</label><input name="nick" maxlength="40" required placeholder="Seu nick no jogo">
@@ -40,14 +55,54 @@
 (() => {
 const form=document.getElementById("recruitmentForm"),message=document.getElementById("formMessage");
 const db=window.supabase.createClient("https://shqmjdqggegkbuftkadv.supabase.co","sb_publishable_K8ZvHA6EFDq06-wQVbnGbQ_ugPmU069");
+const steps=Array.from(form.querySelectorAll(".section"));
+let currentStep=0;
+const progress=document.createElement("div");
+progress.className="step-progress";
+progress.setAttribute("aria-label","Progresso da inscrição");
+progress.innerHTML=steps.map(()=>"<span></span>").join("");
+const caption=document.createElement("div");
+caption.className="step-caption";
+const stepNames=["IDENTIFICAÇÃO","PERFIL","DISPONIBILIDADE"];
+const navigation=document.createElement("div");
+navigation.className="step-navigation";
+const back=document.createElement("button");
+back.type="button";back.textContent="VOLTAR";
+const next=document.createElement("button");
+next.type="button";next.className="primary";next.textContent="PRÓXIMA ETAPA";
+navigation.append(back,next);
+form.insertBefore(progress,steps[0]);
+form.insertBefore(caption,steps[0]);
+const submitButton=form.querySelector("button[type=submit]");
+form.insertBefore(navigation,submitButton);
+function showStep(index){
+ currentStep=index;
+ steps.forEach((section,i)=>section.hidden=i!==index);
+ progress.querySelectorAll("span").forEach((bar,i)=>{bar.classList.toggle("active",i===index);bar.classList.toggle("done",i<index)});
+ caption.innerHTML="<span>ETAPA "+(index+1)+" DE 3</span><strong>"+stepNames[index]+"</strong>";
+ back.disabled=index===0;
+ next.hidden=index===steps.length-1;
+ submitButton.hidden=index!==steps.length-1;
+}
+function validateStep(index){
+ const fields=Array.from(steps[index].querySelectorAll("input,select"));
+ const invalid=fields.find(field=>!field.checkValidity());
+ if(invalid){invalid.reportValidity();return false}
+ return true;
+}
+back.addEventListener("click",()=>{if(currentStep>0){showStep(currentStep-1);form.scrollIntoView({behavior:"smooth",block:"start"})}});
+next.addEventListener("click",()=>{if(!validateStep(currentStep))return;showStep(Math.min(currentStep+1,steps.length-1));form.scrollIntoView({behavior:"smooth",block:"start"})});
+showStep(0);
 form.addEventListener("submit",async e=>{
-e.preventDefault();const button=form.querySelector("button");button.disabled=true;button.textContent="ENVIANDO...";message.className="message";message.textContent="Enviando sua inscrição...";
+e.preventDefault();
+for(let i=0;i<steps.length;i++){if(!validateStep(i)){showStep(i);return}}
+const button=form.querySelector("button[type=submit]");button.disabled=true;button.textContent="ENVIANDO...";message.className="message";message.textContent="Enviando sua inscrição...";
 const fd=new FormData(form);
 if(fd.get("disponibilidade_guerras")!=="true"){message.className="message error";message.textContent="A participação nas guerras é obrigatória. Selecione Sim para continuar.";button.disabled=false;button.textContent="ENVIAR PARA A AVALIAÇÃO";return}
 const payload={nome_completo:String(fd.get("nome_completo")).trim(),nick:String(fd.get("nick")).trim(),jogador_id:String(fd.get("jogador_id")).trim(),idade:Number(fd.get("idade")),nivel_conta:Number(fd.get("nivel_conta")),cidade:String(fd.get("cidade")).trim(),whatsapp:String(fd.get("whatsapp")).trim(),funcao:String(fd.get("funcao")),patente:String(fd.get("patente")),disponibilidade_guerras:true,atividade:String(fd.get("atividade")),acompanha_grupo:fd.get("acompanha_grupo")==="true",line_organizada:fd.get("line_organizada")==="true"?"Sim":fd.get("line_organizada")==="procurando"?"Estou procurando uma":"Não",status:"Pendente"};
 const {error}=await db.from("inscricoes_havoc").insert(payload);
 if(error){message.className="message error";message.textContent="Não foi possível enviar: "+error.message;button.disabled=false;button.textContent="TENTAR NOVAMENTE";return}
-form.reset();message.className="message";message.textContent="Inscrição enviada com sucesso! Ela ficará PENDENTE até a avaliação da administração.";button.textContent="INSCRIÇÃO ENVIADA";
+form.reset();showStep(0);message.className="message";message.textContent="Inscrição enviada com sucesso! Ela ficará PENDENTE até a avaliação da administração.";button.textContent="INSCRIÇÃO ENVIADA";
 });
 })();
 </script>
