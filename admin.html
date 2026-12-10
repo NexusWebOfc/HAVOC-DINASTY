@@ -126,7 +126,8 @@
   function setStatus(id,msg,ok=false){const el=document.getElementById(id);el.textContent=msg;el.className="status"+(ok?" ok":"")}
   async function showApp(user){
     const {data,error}=await db.from("admins_havoc").select("user_id").eq("user_id",user.id).maybeSingle();
-    if(error||!data){await db.auth.signOut();showLogin();setStatus("loginStatus","Esta conta não está autorizada como administradora.");return}
+    if(error){await db.auth.signOut();showLogin();setStatus("loginStatus","Erro ao verificar administrador: "+error.message+" (código: "+(error.code||"sem código")+")");return}
+    if(!data){await db.auth.signOut();showLogin();setStatus("loginStatus","O UID autenticado não foi encontrado em admins_havoc: "+user.id);return}
     loginView.classList.add("hidden");appView.classList.remove("hidden");document.getElementById("adminEmail").textContent=user?.email||"";showPage("dashboard")
   }
   function showLogin(){appView.classList.add("hidden");loginView.classList.remove("hidden")}
