@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b10"><meta name="description" content="Inscreva-se para fazer parte da HAVOC DINASTY.">
+<title>Recrutamento | HAVOC DINASTY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080a0f;--panel:#121824;--text:#f4f6fb;--muted:#9aa5b5;--line:#2a3546;--red:#e02f4f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#451421 0,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}.top{padding:18px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#0b0e15}.brand{font-weight:950;letter-spacing:2px;text-decoration:none;color:white}.brand span{color:#ff526d}.back{color:#cbd3df;text-decoration:none;font-size:.8rem;font-weight:800}.wrap{width:min(760px,100% - 28px);margin:32px auto 60px}.box{background:linear-gradient(145deg,#171e2b,#10141d);border:1px solid #603041;border-radius:18px;padding:clamp(20px,5vw,38px);box-shadow:0 24px 80px #0007}.eyebrow{color:#ff8295;letter-spacing:2.5px;font-size:.7rem;font-weight:900}.box h1{font-size:clamp(1.8rem,6vw,2.8rem);margin:10px 0}.box h1 span{color:#ff526d}.intro{color:#bdc7d5;line-height:1.6}.notice{background:#24141b;border:1px solid #693044;border-radius:10px;padding:14px;margin:18px 0;color:#e5cbd2;font-size:.87rem;line-height:1.55}.notice strong{color:#fff}.section{border-bottom:1px solid var(--line);padding:22px 0 8px;margin:8px 0}.section h2{font-size:.9rem;letter-spacing:1.4px;color:#ff8295;margin:0 0 12px}label{display:block;font-size:.76rem;font-weight:850;color:#cbd3df;margin:14px 0 7px}input,select{width:100%;padding:13px;background:#090e16;border:1px solid #344054;border-radius:9px;color:white;outline:none}input:focus,select:focus{border-color:#ff526d}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.submit{width:100%;border:0;border-radius:10px;padding:15px;margin-top:24px;background:linear-gradient(135deg,#e02f4f,#a91835);color:white;font-weight:950;letter-spacing:.5px}.submit:disabled{opacity:.55}.message{min-height:22px;text-align:center;margin:14px 0 0;color:#43d39a;font-size:.88rem}.message.error{color:#ff9aaa}.footer{text-align:center;color:#758197;padding:25px;font-size:.78rem}
+@media(max-width:520px){.two{grid-template-columns:1fr}.top{gap:10px}.back{font-size:.68rem}.box{padding:21px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">HAVOC <span>DINASTY</span></a><a class="back" href="index.html">← VOLTAR AO SITE</a></header>
+<main class="wrap"><div class="box">
+<p class="eyebrow">RECRUTAMENTO OFICIAL</p><h1>FAÇA PARTE DA <span>HAVOC</span></h1>
+<p class="intro">Mostre seu potencial e venha fortalecer nossa organização. Preencha todos os dados com atenção. A administração fará a avaliação da sua inscrição.</p>
+<div class="notice"><strong>ATENÇÃO, CANDIDATO</strong><br>Informe dados verdadeiros e mantenha seu WhatsApp disponível. Enviar a inscrição não garante aprovação automática. A participação nas guerras da guilda é obrigatória.</div>
+<form id="recruitmentForm">
+<div class="section"><h2>01 / IDENTIFICAÇÃO DO JOGADOR</h2>
+<label>NOME COMPLETO *</label><input name="nome_completo" maxlength="100" required placeholder="Seu nome completo">
+<label>NICK NO FREE FIRE *</label><input name="nick" maxlength="40" required placeholder="Seu nick no jogo">
+<label>ID DO JOGADOR *</label><input name="jogador_id" inputmode="numeric" maxlength="20" required placeholder="Seu ID do Free Fire">
+<div class="two"><div><label>IDADE *</label><input name="idade" type="number" min="1" max="99" required placeholder="Sua idade"></div><div><label>NÍVEL DA CONTA *</label><input name="nivel_conta" type="number" min="1" max="500" required placeholder="Nível atual"></div></div>
+<label>CIDADE / ESTADO *</label><input name="cidade" maxlength="80" required placeholder="Ex.: Abelardo Luz - SC">
+<label>WHATSAPP COM DDD *</label><input name="whatsapp" type="tel" maxlength="25" required placeholder="(00) 00000-0000">
+</div>
+<div class="section"><h2>02 / PERFIL COMPETITIVO</h2>
+<div class="two"><div><label>FUNÇÃO *</label><select name="funcao" required><option value="">Selecione</option><option>Cura</option><option>Rush</option><option>Full Gás</option><option>Coringa</option><option>Capitão</option></select></div>
+<div><label>PATENTE ATUAL *</label><select name="patente" required><option value="">Selecione</option><optgroup label="Bronze"><option>Bronze I</option><option>Bronze II</option><option>Bronze III</option></optgroup><optgroup label="Prata"><option>Prata I</option><option>Prata II</option><option>Prata III</option></optgroup><optgroup label="Ouro"><option>Ouro I</option><option>Ouro II</option><option>Ouro III</option><option>Ouro IV</option></optgroup><optgroup label="Platina"><option>Platina I</option><option>Platina II</option><option>Platina III</option><option>Platina IV</option></optgroup><optgroup label="Diamante"><option>Diamante I</option><option>Diamante II</option><option>Diamante III</option><option>Diamante IV</option><option>Diamante V</option></optgroup><option>Mestre</option><option>Elite</option><option>Desafiante</option></select></div></div>
+</div>
+<div class="section"><h2>03 / DISPONIBILIDADE E ORGANIZAÇÃO</h2>
+<label>VOCÊ TEM DISPONIBILIDADE PARA PARTICIPAR DAS GUERRAS? *</label><select name="disponibilidade_guerras" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option></select>
+<label>COM QUE FREQUÊNCIA VOCÊ JOGA? *</label><select name="atividade" required><option value="">Selecione</option><option>Todos os dias</option><option>Quase todos os dias</option><option>Algumas vezes na semana</option><option>Apenas finais de semana</option></select>
+<label>ACOMPANHA O GRUPO / AVISOS DA ORGANIZAÇÃO? *</label><select name="acompanha_grupo" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option></select>
+<label>JÁ JOGA EM UMA LINE ORGANIZADA? *</label><select name="line_organizada" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option><option value="procurando">Estou procurando uma</option></select>
+</div>
+<button class="submit" type="submit">ENVIAR PARA A AVALIAÇÃO</button><p id="formMessage" class="message" role="status" aria-live="polite"></p>
+</form></div></main><footer class="footer">© HAVOC DINASTY • Recrutamento oficial</footer>
+<script>
+(() => {
+const form=document.getElementById("recruitmentForm"),message=document.getElementById("formMessage");
+const db=window.supabase.createClient("https://shqmjdqggegkbuftkadv.supabase.co","sb_publishable_K8ZvHA6EFDq06-wQVbnGbQ_ugPmU069");
+form.addEventListener("submit",async e=>{
+e.preventDefault();const button=form.querySelector("button");button.disabled=true;button.textContent="ENVIANDO...";message.className="message";message.textContent="Enviando sua inscrição...";
+const fd=new FormData(form);
+if(fd.get("disponibilidade_guerras")!=="true"){message.className="message error";message.textContent="A participação nas guerras é obrigatória. Selecione Sim para continuar.";button.disabled=false;button.textContent="ENVIAR PARA A AVALIAÇÃO";return}
+const payload={nome_completo:String(fd.get("nome_completo")).trim(),nick:String(fd.get("nick")).trim(),jogador_id:String(fd.get("jogador_id")).trim(),idade:Number(fd.get("idade")),nivel_conta:Number(fd.get("nivel_conta")),cidade:String(fd.get("cidade")).trim(),whatsapp:String(fd.get("whatsapp")).trim(),funcao:String(fd.get("funcao")),patente:String(fd.get("patente")),disponibilidade_guerras:true,atividade:String(fd.get("atividade")),acompanha_grupo:fd.get("acompanha_grupo")==="true",line_organizada:fd.get("line_organizada")==="true"?"Sim":fd.get("line_organizada")==="procurando"?"Estou procurando uma":"Não",status:"Pendente"};
+const {error}=await db.from("inscricoes_havoc").insert(payload);
+if(error){message.className="message error";message.textContent="Não foi possível enviar: "+error.message;button.disabled=false;button.textContent="TENTAR NOVAMENTE";return}
+form.reset();message.className="message";message.textContent="Inscrição enviada com sucesso! Ela ficará PENDENTE até a avaliação da administração.";button.textContent="INSCRIÇÃO ENVIADA";
+});
+})();
+</script>
+</body></html>
