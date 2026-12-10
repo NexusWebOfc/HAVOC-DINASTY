@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b10">
+  <title>Painel Administrativo | HAVOC DINASTY</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#090b10;--panel:#11151e;--panel2:#171d29;--text:#f4f6fb;--muted:#9aa5b5;--accent:#d92d45;--line:#273142;--green:#42c98a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .hidden{display:none!important}.muted{color:var(--muted)}.eyebrow{color:#ff8797;text-transform:uppercase;letter-spacing:3px;font-size:.72rem;font-weight:800}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 15%,#511522 0%,#1a1018 35%,#090b10 75%)}
+    .login{width:min(100%,420px);background:#11151eee;border:1px solid #4a2630;border-radius:16px;padding:32px;box-shadow:0 24px 80px #0008}
+    .logo{font-size:1.35rem;font-weight:900;letter-spacing:2px}.logo span{color:var(--accent)}
+    h1{font-size:1.8rem;margin:28px 0 6px}.login p{color:var(--muted);margin:0 0 24px}
+    label{display:block;font-size:.84rem;color:#cbd2dd;margin:15px 0 7px}
+    input,select,textarea{width:100%;padding:12px 13px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;color:var(--text);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:100px;resize:vertical}
+    .btn{border:0;border-radius:8px;padding:12px 16px;background:var(--accent);color:white;font-weight:800}
+    .btn:hover{filter:brightness(1.12)}.btn.full{width:100%;margin-top:20px}.btn.ghost{background:#202938;border:1px solid var(--line)}.btn.danger{background:#61202c}
+    .note{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:18px}
+    .app{min-height:100vh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0c0f16;position:sticky;top:0;z-index:5}
+    .top-actions{display:flex;gap:10px;align-items:center}.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 68px)}
+    aside{border-right:1px solid var(--line);padding:22px 14px;background:#0d1119}
+    .side-label{font-size:.68rem;color:#687487;letter-spacing:2px;font-weight:800;padding:8px 12px}
+    .navbtn{display:flex;width:100%;padding:12px;border:0;border-radius:8px;background:transparent;color:#aeb8c8;text-align:left;margin:3px 0;gap:10px;align-items:center}
+    .navbtn.active,.navbtn:hover{background:#29131b;color:white}.navbtn.active{box-shadow:inset 3px 0 var(--accent)}
+    main{padding:30px;max-width:1250px;width:100%;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+    h2{margin:0;font-size:1.8rem}.page-head p{color:var(--muted);margin:5px 0 0}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+    .stat,.panel,.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+    .stat small{color:var(--muted)}.stat strong{display:block;font-size:1.8rem;margin-top:8px}
+    .panel h3{margin:0 0 14px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .toolbar input{max-width:300px}.table-wrap{overflow:auto;padding:0}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-size:.88rem}th{color:#aab4c3;font-size:.75rem;text-transform:uppercase;letter-spacing:1px}td{color:#e1e6ee}.empty{text-align:center;color:var(--muted);padding:30px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .wide{grid-column:1/-1}.form-actions{display:flex;gap:10px;margin-top:18px}
+    .status{font-size:.82rem;margin-top:12px;color:#ffb7c1;min-height:18px}.status.ok{color:var(--green)}
+    .config{background:#261d10;border:1px solid #6d5124;color:#f4d79c;padding:14px;border-radius:10px;margin-bottom:20px;font-size:.88rem;line-height:1.5}
+    .mobile-menu{display:none}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto;padding:10px}.side-label{display:none}.navbtn{width:auto;white-space:nowrap}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px}}
+    @media(max-width:520px){.topbar{padding:0 14px}.topbar .logo{font-size:1rem}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:1.4rem}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}main{padding:16px}}
+  </style>
+</head>
+<body>
+  <section class="login-wrap" id="loginView">
+    <div class="login">
+      <div class="logo">HAVOC <span>DINASTY</span></div>
+      <div class="eyebrow" style="margin-top:28px">Área restrita</div>
+      <h1>Painel administrativo</h1>
+      <p>Entre com sua conta administrativa para gerenciar a guilda.</p>
+      <form id="loginForm">
+        <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="Seu e-mail" required>
+        <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+        <button class="btn full" type="submit">Entrar no painel</button>
+        <div class="status" id="loginStatus" role="status"></div>
+      </form>
+      <div class="note">A autenticação precisa ser configurada no Supabase. Não use uma senha fixa escrita neste arquivo.</div>
+    </div>
+  </section>
+
+  <div class="app hidden" id="appView">
+    <header class="topbar"><div class="logo">HAVOC <span>DINASTY</span> <span style="color:#7f8999;font-size:.7rem;letter-spacing:1px">/ ADMIN</span></div>
+      <div class="top-actions"><span class="muted" id="adminEmail" style="font-size:.8rem"></span><button class="btn ghost" id="logoutBtn">Sair</button></div>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="side-label">GERENCIAMENTO</div>
+        <button class="navbtn active" data-page="dashboard">▦ Visão geral</button>
+        <button class="navbtn" data-page="membros">♟ Membros</button>
+        <button class="navbtn" data-page="lines">⌁ Lines</button>
+        <button class="navbtn" data-page="resultados">▤ Resultados</button>
+        <button class="navbtn" data-page="campeonatos">♛ Campeonatos</button>
+        <button class="navbtn" data-page="noticias">▣ Notícias</button>
+      </aside>
+      <main>
+        <div class="config" id="configNotice"><strong>Configuração pendente:</strong> para ativar login, cadastro, edição e exclusão com dados compartilhados com o site público, é necessário conectar este painel a um projeto Supabase e criar as tabelas com políticas de segurança. A interface já está preparada visualmente; nenhuma senha administrativa está embutida no código.</div>
+        <section id="dashboardPage">
+          <div class="page-head"><div><div class="eyebrow">Central de controle</div><h2>Visão geral</h2><p>Resumo administrativo da HAVOC DINASTY.</p></div></div>
+          <div class="stats">
+            <div class="stat"><small>Membros</small><strong id="countMembros">—</strong></div>
+            <div class="stat"><small>Lines</small><strong id="countLines">—</strong></div>
+            <div class="stat"><small>Resultados</small><strong id="countResultados">—</strong></div>
+            <div class="stat"><small>Campeonatos</small><strong id="countCampeonatos">—</strong></div>
+          </div>
+          <div class="panel"><h3>Bem-vindo ao painel</h3><p class="muted">Use o menu para organizar membros, lines, resultados, campeonatos e notícias. Os dados serão conectados ao site público na etapa de integração com o banco de dados.</p></div>
+        </section>
+        <section id="managerPage" class="hidden">
+          <div class="page-head"><div><div class="eyebrow">Gerenciamento</div><h2 id="managerTitle">Membros</h2><p id="managerSubtitle">Gerencie as informações cadastradas.</p></div></div>
+          <div class="panel">
+            <h3 id="formTitle">Adicionar registro</h3>
+            <form id="recordForm"><div class="form-grid" id="formFields"></div><div class="form-actions"><button class="btn" type="submit">Salvar registro</button><button class="btn ghost" type="button" id="cancelEdit">Limpar</button></div><div class="status" id="formStatus"></div></form>
+          </div>
+          <div class="toolbar" style="margin-top:22px"><h3 style="margin:0">Registros</h3><input id="filterInput" type="search" placeholder="Buscar registro..."></div>
+          <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">Conecte o banco de dados para carregar os registros.</td></tr></tbody></table></div>
+        </section>
+      </main>
+    </div>
+  </div>
+<script>
+  // INSIRA A URL E A CHAVE ANON/PUBLISHABLE DO SEU PROJETO SUPABASE APÓS CRIÁ-LO.
+  // Nunca coloque a service_role key neste arquivo público.
+  const SUPABASE_URL = "COLE_A_URL_DO_SUPABASE";
+  const SUPABASE_ANON_KEY = "COLE_A_CHAVE_ANON_DO_SUPABASE";
+  let db = null, currentPage = "dashboard", editingId = null, records = [];
+
+  const schemas = {
+    membros:{title:"Membros",subtitle:"Cadastre e organize os integrantes da guilda.",table:"membros_havoc",fields:[
+      {name:"nick",label:"Nick no jogo",required:true},{name:"id_jogo",label:"ID do jogador"},{name:"patente",label:"Patente"},{name:"funcao",label:"Função",type:"select",options:["Rush","Cura","Full Gás","Coringa","Capitão"]},{name:"ativo",label:"Status",type:"select",options:["true","false"]}
+    ],columns:["nick","id_jogo","patente","funcao","ativo"]},
+    lines:{title:"Lines",subtitle:"Organize as equipes da HAVOC DINASTY.",table:"lines_havoc",fields:[
+      {name:"nome",label:"Nome da line",required:true},{name:"lider",label:"Líder da line"},{name:"descricao",label:"Descrição",type:"textarea"}
+    ],columns:["nome","lider","descricao"]},
+    resultados:{title:"Resultados",subtitle:"Registre o desempenho em guerras e x-treinos.",table:"resultados_havoc",fields:[
+      {name:"evento",label:"Evento",required:true},{name:"jogador",label:"Jogador"},{name:"pontos",label:"Pontos",type:"number"},{name:"data",label:"Data",type:"date"}
+    ],columns:["evento","jogador","pontos","data"]},
+    campeonatos:{title:"Campeonatos",subtitle:"Acompanhe torneios e colocações.",table:"campeonatos_havoc",fields:[
+      {name:"nome",label:"Nome do campeonato",required:true},{name:"colocacao",label:"Colocação"},{name:"status",label:"Status"},{name:"data",label:"Data",type:"date"}
+    ],columns:["nome","colocacao","status","data"]},
+    noticias:{title:"Notícias",subtitle:"Publique avisos e novidades para os membros.",table:"avisos_havoc",fields:[
+      {name:"titulo",label:"Título",required:true},{name:"conteudo",label:"Conteúdo",type:"textarea",required:true},{name:"publicado",label:"Publicado",type:"select",options:["true","false"]}
+    ],columns:["titulo","conteudo","publicado"]}
+  };
+
+  const loginView=document.getElementById("loginView"),appView=document.getElementById("appView");
+  function setStatus(id,msg,ok=false){const el=document.getElementById(id);el.textContent=msg;el.className="status"+(ok?" ok":"")}
+  function showApp(user){loginView.classList.add("hidden");appView.classList.remove("hidden");document.getElementById("adminEmail").textContent=user?.email||"";showPage("dashboard")}
+  function showLogin(){appView.classList.add("hidden");loginView.classList.remove("hidden")}
+  if(window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("ey")) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+  document.getElementById("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();if(!db){setStatus("loginStatus","Banco de dados ainda não configurado. É preciso conectar o Supabase.");return}
+    const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
+    if(error){setStatus("loginStatus",error.message);return}setStatus("loginStatus","Login realizado.",true);showApp(data.user);
+  });
+  document.getElementById("logoutBtn").addEventListener("click",async()=>{if(db)await db.auth.signOut();showLogin()});
+  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");showPage(b.dataset.page)}));
+
+  function showPage(page){
+    currentPage=page;document.getElementById("dashboardPage").classList.toggle("hidden",page!=="dashboard");document.getElementById("managerPage").classList.toggle("hidden",page==="dashboard");
+    if(page==="dashboard"){refreshCounts();return}
+    const s=schemas[page];document.getElementById("managerTitle").textContent=s.title;document.getElementById("managerSubtitle").textContent=s.subtitle;document.getElementById("formTitle").textContent="Adicionar registro";editingId=null;renderFields(s);renderTable(s);loadRecords(page);
+  }
+  function renderFields(s){
+    const wrap=document.getElementById("formFields");wrap.innerHTML="";
+    s.fields.forEach(f=>{const box=document.createElement("div");if(f.type==="textarea")box.className="wide";const label=document.createElement("label");label.textContent=f.label;label.htmlFor="field_"+f.name;let input;
+      if(f.type==="select"){input=document.createElement("select");f.options.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=f.name==="ativo"||f.name==="publicado"?(v==="true"?"Sim":"Não"):v;input.appendChild(o)})}
+      else if(f.type==="textarea")input=document.createElement("textarea");else{input=document.createElement("input");input.type=f.type||"text"}
+      input.id="field_"+f.name;input.name=f.name;if(f.required)input.required=true;box.append(label,input);wrap.appendChild(box);
+    });
+  }
+  function renderTable(s){
+    document.getElementById("tableHead").innerHTML="<tr>"+s.columns.map(c=>"<th>"+c.replaceAll("_"," ")+"</th>").join("")+"<th>Ações</th></tr>";
+    document.getElementById("tableBody").innerHTML='<tr><td class="empty" colspan="'+(s.columns.length+1)+'">Carregando...</td></tr>';
+  }
+  async function loadRecords(page){
+    const s=schemas[page];if(!db){records=[];renderRows(s);return}
+    const {data,error}=await db.from(s.table).select("*").order("created_at",{ascending:false});
+    if(error){document.getElementById("tableBody").innerHTML='<tr><td class="empty" colspan="'+(s.columns.length+1)+'">Não foi possível carregar. Verifique se a tabela '+s.table+' foi criada e se as permissões RLS estão configuradas.</td></tr>';return}
+    records=data||[];renderRows(s);
+  }
+  function renderRows(s){
+    const q=document.getElementById("filterInput").value.toLowerCase();const rows=records.filter(r=>JSON.stringify(r).toLowerCase().includes(q));const body=document.getElementById("tableBody");
+    if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="'+(s.columns.length+1)+'">'+(db?"Nenhum registro encontrado.":"Banco ainda não conectado.")+'</td></tr>';return}
+    body.innerHTML="";
+    rows.forEach(r=>{const tr=document.createElement("tr");s.columns.forEach(c=>{const td=document.createElement("td");td.textContent=String(r[c]??"—");tr.appendChild(td)});
+      const actions=document.createElement("td");const edit=document.createElement("button");edit.className="btn ghost";edit.textContent="Editar";edit.style.marginRight="6px";edit.onclick=()=>editRecord(s,r);
+      const del=document.createElement("button");del.className="btn danger";del.textContent="Excluir";del.onclick=()=>deleteRecord(s,r.id);actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr)});
+  }
+  function editRecord(s,r){editingId=r.id;document.getElementById("formTitle").textContent="Editar registro";s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);if(el)el.value=String(r[f.name]??"")});window.scrollTo({top:0,behavior:"smooth"})}
+  async function deleteRecord(s,id){if(!db||!id)return;if(!confirm("Excluir este registro? Esta ação não pode ser desfeita."))return;const {error}=await db.from(s.table).delete().eq("id",id);if(error){setStatus("formStatus",error.message);return}loadRecords(currentPage)}
+  document.getElementById("recordForm").addEventListener("submit",async e=>{
+    e.preventDefault();const s=schemas[currentPage];if(!db){setStatus("formStatus","Conecte o Supabase antes de salvar registros.");return}
+    const payload={};s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);let v=el.value;if(f.name==="ativo"||f.name==="publicado")v=v==="true";if(f.type==="number")v=v===""?null:Number(v);payload[f.name]=v});
+    const query=editingId?db.from(s.table).update(payload).eq("id",editingId):db.from(s.table).insert(payload);const {error}=await query;
+    if(error){setStatus("formStatus",error.message);return}setStatus("formStatus","Registro salvo com sucesso.",true);e.target.reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";loadRecords(currentPage);
+  });
+  document.getElementById("cancelEdit").addEventListener("click",()=>{document.getElementById("recordForm").reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";setStatus("formStatus","")});
+  document.getElementById("filterInput").addEventListener("input",()=>renderRows(schemas[currentPage]));
+  async function refreshCounts(){
+    if(!db)return;for(const [key,s] of Object.entries(schemas)){const {count}=await db.from(s.table).select("*",{count:"exact",head:true});const el=document.getElementById("count"+key[0].toUpperCase()+key.slice(1));if(el)el.textContent=count??"—"}
+  }
+  if(db){db.auth.getSession().then(({data})=>{if(data.session)showApp(data.session.user)})}
+</script>
+</body>
+</html>
