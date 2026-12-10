@@ -65,7 +65,27 @@
     .mobile-menu{display:none}
     @media(max-width:950px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:10px 14px;gap:5px} .side-label{display:none}.navbtn{width:auto;white-space:nowrap;margin:0;padding:11px 13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.topbar{height:auto;min-height:66px;padding:10px 14px;gap:10px;align-items:flex-start}.topbar .logo{font-size:.94rem;letter-spacing:1.4px;padding-top:10px}.top-actions{gap:6px}.top-actions .muted{display:none}.top-links{gap:5px}.top-link{min-height:38px;padding:0 9px;font-size:.65rem}.top-actions .btn{padding:9px 12px}.stats{gap:9px}.stat{padding:15px}.stat strong{font-size:1.55rem}.stat small{font-size:.66rem}.page-head{align-items:flex-start;flex-direction:column;margin-bottom:20px}main{padding:20px 14px}.panel{padding:18px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.toolbar{align-items:stretch;flex-direction:column}.toolbar input{max-width:none}.login{padding:26px 22px}}
-  </style>
+  
+/* Refinamento visual do painel */
+:focus-visible{outline:2px solid #ff8295;outline-offset:3px}
+::selection{background:#a92740;color:#fff}
+.topbar{box-shadow:0 10px 30px #0004}
+.layout{max-width:1680px}
+aside{background:linear-gradient(180deg,#0d111a,#090c12)}
+.navbtn{border-radius:9px;letter-spacing:.15px}
+.navbtn.active{background:linear-gradient(100deg,#4b1928,#1c141d);border-color:#a8324b}
+.stat{transition:transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-3px);border-color:#743044}
+.panel{border-radius:17px}
+.table-wrap{border-radius:14px}
+th{position:sticky;top:0;z-index:1}
+td .btn{min-height:36px;padding:8px 12px;font-size:.76rem}
+input:hover,select:hover,textarea:hover{border-color:#59677c}
+.btn:focus-visible,.top-link:focus-visible,.navbtn:focus-visible{outline-offset:3px}
+@media(max-width:950px){aside{scroll-snap-type:x proximity}aside .navbtn{scroll-snap-align:start;flex:0 0 auto}}
+@media(max-width:560px){.topbar{position:relative;flex-direction:column;align-items:stretch}.topbar .logo{padding-top:2px}.top-actions{justify-content:space-between}.top-links{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.top-link{padding:0 5px;font-size:.61rem}.top-actions>.btn{align-self:flex-end}.login{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
   <section class="login-wrap" id="loginView">
@@ -108,7 +128,7 @@
             <div class="stat"><small>Resultados</small><strong id="countResultados">—</strong></div>
             <div class="stat"><small>Campeonatos</small><strong id="countCampeonatos">—</strong></div>
           </div>
-          <div class="panel"><h3>Bem-vindo ao painel</h3><p class="muted">Use o menu para organizar membros, lines, resultados, campeonatos e notícias. Os dados serão conectados ao site público na etapa de integração com o banco de dados.</p></div>
+          <div class="panel"><h3>Bem-vindo ao painel</h3><p class="muted">Use o menu para atualizar as informações da guilda. As alterações publicadas aparecem no site oficial após o carregamento dos dados.</p></div>
         </section>
         <section id="managerPage" class="hidden">
           <div class="page-head"><div><div class="eyebrow">Gerenciamento</div><h2 id="managerTitle">Membros</h2><p id="managerSubtitle">Gerencie as informações cadastradas.</p></div></div>
