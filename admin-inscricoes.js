@@ -61,7 +61,7 @@ $("applications").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("
 async function setStatus(id,status){const {error}=await db.from("inscricoes_havoc").update({status}).eq("id",id);if(error){msg("Não foi possível atualizar: "+error.message,true);return}msg("Inscrição marcada como "+status+".");await load()}
 async function addMember(id){
 const r=rows.find(x=>String(x.id)===String(id));if(!r)return;
-const previous=linkedMember(r),payload={nome:r.nome_completo||r.nick,nick:r.nick,id_jogo:r.jogador_id||null,patente:r.patente||null,funcao:r.funcao||null,ativo:true};
+const previous=linkedMember(r),payload={nick:r.nick,id_jogo:r.jogador_id||null,patente:r.patente||null,funcao:r.funcao||null,ativo:true};
 if(previous&&previous.ativo!==false){msg("Este jogador já está cadastrado e ativo no site.",true);return}
 let error;if(previous)({error}=await db.from("membros_havoc").update(payload).eq("id",previous.id));else({error}=await db.from("membros_havoc").insert(payload));
 if(error){msg("Não foi possível adicionar o membro: "+error.message,true);return}
