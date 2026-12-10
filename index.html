@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:10;background:#090b10ee;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 .nav{max-width:1100px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}
-nav{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}nav a:hover{color:var(--text)}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}nav a:hover{color:var(--text)}.nav-recruit{color:#ff8797;font-weight:800;border:1px solid #642333;border-radius:7px;padding:6px 10px}.nav-recruit:hover{background:#29111a}
 .hero{min-height:78vh;display:grid;place-items:center;text-align:center;padding:90px 22px;background:radial-gradient(ellipse at 50% 25%,#7d1728 0%,#281019 32%,#090b10 72%)}
 .eyebrow{color:#ff8797;text-transform:uppercase;letter-spacing:4px;font-size:.78rem;font-weight:700}h1{font-size:clamp(2.7rem,9vw,6.4rem);line-height:1.05;letter-spacing:2px;margin:18px 0}h1 span{color:var(--accent)}
 .hero p{max-width:620px;margin:0 auto;color:#c4cbd6;font-size:1.05rem}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
@@ -27,12 +27,12 @@ footer{border-top:1px solid var(--line);text-align:center;padding:26px 18px;colo
 </head>
 <body>
 <header><div class="nav"><a class="brand" href="#inicio">HAVOC <span>DINASTY</span></a><nav aria-label="Navegação principal">
-<a href="#inicio">Início</a><a href="#guilda">A guilda</a><a href="#membros">Membros</a><a href="#lines">Lines</a><a href="#resultados">Resultados</a><a href="#campeonatos">Campeonatos</a><a href="#noticias">Notícias</a><a href="#recrutamento">Recrutamento</a>
+<a href="#inicio">Início</a><a href="#guilda">A guilda</a><a href="#membros">Membros</a><a href="#lines">Lines</a><a href="#resultados">Resultados</a><a href="#campeonatos">Campeonatos</a><a href="#noticias">Notícias</a><a class="nav-recruit" href="recrutamento.html">Recrutamento</a>
 </nav></div></header>
 <main>
 <section class="hero" id="inicio"><div><div class="eyebrow">Free Fire • Guilda Oficial</div><h1>HAVOC <span>DINASTY</span></h1>
 <p>Uma guilda construída com união, disciplina e vontade de vencer. Nossa história é feita por quem representa a tag dentro e fora das partidas.</p>
-<div class="actions"><a class="btn" href="#recrutamento">Quero entrar</a><a class="btn secondary" href="#guilda">Conheça a guilda</a></div></div></section>
+<div class="actions"><a class="btn" href="recrutamento.html">✦ QUERO FAZER PARTE</a><a class="btn secondary" href="#guilda">Conheça a guilda</a></div></div></section>
 <section id="guilda"><div class="section-title"><small>Quem somos</small><h2>A guilda</h2></div><p class="about">A HAVOC DINASTY busca reunir jogadores comprometidos, respeitosos e competitivos. Aqui, trabalho em equipe e respeito vêm antes de qualquer resultado.</p></section>
 <section id="membros"><div class="section-title"><small>Quem representa</small><h2>Nossa equipe</h2></div><div class="grid" id="membersGrid"><p class="loading">Carregando membros...</p></div></section>
 <section id="lines"><div class="section-title"><small>Organização</small><h2>Nossas lines</h2></div><div class="grid" id="linesGrid"><p class="loading">Carregando lines...</p></div></section>
