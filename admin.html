@@ -222,7 +222,7 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
       document.getElementById("field_descricao").value=record.descricao||"";
     }
     const builder=document.createElement("div");builder.className="wide";
-    builder.innerHTML='<div class="line-builder"><div class="line-box"><h4>Membros desta line <span class="line-count" id="lineSelectedCount">0</span></h4><p class="hint">Jogadores que já fazem parte desta equipe.</p><div class="member-list" id="lineSelectedList"></div></div><div class="line-box"><h4>Sem line <span class="line-count" id="lineAvailableCount">0</span></h4><p class="hint">Toque em adicionar para incluir o jogador.</p><div class="member-list" id="lineAvailableList"></div></div></div><div class="line-box" style="margin-top:14px"><h4>Em outras lines</h4><p class="hint">Esses jogadores já estão vinculados a outra equipe. Remova-os de lá antes de transferir.</p><div class="member-list" id="lineBusyList"></div></div>';
+    builder.innerHTML='<div class="line-builder"><div class="line-box"><h4>Membros desta line <span class="line-count" id="lineSelectedCount">0</span></h4><p class="hint">Jogadores que já fazem parte desta equipe.</p><div class="member-list" id="lineSelectedList"></div></div><div class="line-box"><h4>Sem line <span class="line-count" id="lineAvailableCount">0</span></h4><p class="hint">Pesquise pelo nick e toque em adicionar.</p><input id="lineMemberSearch" type="search" placeholder="Buscar jogador pelo nick..." autocomplete="off" style="margin:8px 0 12px"><div class="member-list" id="lineAvailableList"></div></div></div><div class="line-box" style="margin-top:14px"><h4>Em outras lines</h4><p class="hint">Esses jogadores já estão vinculados a outra equipe. Remova-os de lá antes de transferir.</p><div class="member-list" id="lineBusyList"></div></div>';
     wrap.appendChild(builder);
     try{
       const [mr,lr]=await Promise.all([
@@ -237,9 +237,11 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
       const ownerByMember=new Map();
       linesCache.forEach(line=>(Array.isArray(line.membros)?line.membros:[]).forEach(id=>{if(String(id)!==String(record?.id))ownerByMember.set(String(id),line.nome)}));
       const selected=document.getElementById("lineSelectedList"),available=document.getElementById("lineAvailableList"),busy=document.getElementById("lineBusyList");
+      const searchInput=document.getElementById("lineMemberSearch");
       function paint(){
         selected.innerHTML="";available.innerHTML="";busy.innerHTML="";
-        let availableCount=0,busyCount=0;
+        const search=(searchInput.value||"").trim().toLocaleLowerCase("pt-BR");
+        let availableCount=0,busyCount=0,visibleAvailableCount=0;
         lineMembersSelection.forEach(id=>{
           const m=lineMembersCache.find(x=>String(x.id)===String(id));if(!m)return;
           const item=document.createElement("div");item.className="member-chip";
@@ -254,7 +256,9 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
             busyCount++;const item=document.createElement("div");item.className="member-option member-locked";
             const name=document.createElement("span");name.textContent=m.nick+" · "+ownerByMember.get(id);item.appendChild(name);busy.appendChild(item);
           }else{
-            availableCount++;const item=document.createElement("div");item.className="member-option";
+            availableCount++;
+            if(search && !String(m.nick||"").toLocaleLowerCase("pt-BR").includes(search))return;
+            visibleAvailableCount++;const item=document.createElement("div");item.className="member-option";
             const name=document.createElement("span");name.textContent=m.nick;
             const add=document.createElement("button");add.type="button";add.className="btn";add.textContent="Adicionar";add.style.marginLeft="auto";add.style.padding="7px 10px";add.style.fontSize=".72rem";
             add.onclick=()=>{lineMembersSelection.add(id);paint()};
@@ -265,8 +269,10 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
         document.getElementById("lineAvailableCount").textContent=String(availableCount);
         if(!selected.children.length)selected.innerHTML='<p class="muted" style="font-size:.8rem">Nenhum membro adicionado ainda.</p>';
         if(!availableCount)available.innerHTML='<p class="muted" style="font-size:.8rem">Não há membros disponíveis.</p>';
+        else if(!visibleAvailableCount)available.innerHTML='<p class="muted" style="font-size:.8rem">Nenhum jogador encontrado com esse nick.</p>';
         if(!busyCount)busy.innerHTML='<p class="muted" style="font-size:.8rem">Nenhum membro em outra line.</p>';
       }
+      searchInput.addEventListener("input",paint);
       paint();
     }catch(error){
       const msg=document.createElement("p");msg.className="status";msg.textContent="Não foi possível carregar os membros: "+error.message;builder.appendChild(msg);
