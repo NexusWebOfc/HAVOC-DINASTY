@@ -305,6 +305,7 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
       payload.lider=document.getElementById("field_lider").value;
       payload.descricao=document.getElementById("field_descricao").value.trim();
       payload.membros=Array.from(lineMembersSelection);
+      if(payload.lider){const leaderMember=lineMembersCache.find(m=>m.nick===payload.lider);if(!leaderMember||!lineMembersSelection.has(String(leaderMember.id))){setStatus("formStatus","Adicione o líder aos membros desta line antes de salvar.");return}}
     }else s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);let v=el.value;if(f.name==="ativo"||f.name==="publicado")v=v==="true";if(f.type==="number")v=v===""?null:Number(v);payload[f.name]=v});
     const query=editingId?db.from(s.table).update(payload).eq("id",editingId):db.from(s.table).insert(payload);const {error}=await query;
     if(error){setStatus("formStatus",error.message);return}setStatus("formStatus","Registro salvo com sucesso.",true);e.target.reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";if(currentPage==="lines")renderFields(s);loadRecords(currentPage);
