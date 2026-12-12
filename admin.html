@@ -191,13 +191,86 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
     if(page==="dashboard"){refreshCounts();return}
     const s=schemas[page];document.getElementById("managerTitle").textContent=s.title;document.getElementById("managerSubtitle").textContent=s.subtitle;document.getElementById("formTitle").textContent="Adicionar registro";editingId=null;renderFields(s);renderTable(s);loadRecords(page);
   }
+  let lineMembersSelection = new Set();
+  let lineMembersCache = [];
+  let linesCache = [];
+
   function renderFields(s){
     const wrap=document.getElementById("formFields");wrap.innerHTML="";
+    if(currentPage==="lines"){renderLineBuilder();return}
     s.fields.forEach(f=>{const box=document.createElement("div");if(f.type==="textarea")box.className="wide";const label=document.createElement("label");label.textContent=f.label;label.htmlFor="field_"+f.name;let input;
       if(f.type==="select"){input=document.createElement("select");f.options.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=f.name==="ativo"||f.name==="publicado"?(v==="true"?"Sim":"Não"):v;input.appendChild(o)})}
       else if(f.type==="textarea")input=document.createElement("textarea");else{input=document.createElement("input");input.type=f.type||"text"}
       input.id="field_"+f.name;input.name=f.name;if(f.required)input.required=true;box.append(label,input);wrap.appendChild(box);
     });
+  }
+
+  async function renderLineBuilder(record=null){
+    const wrap=document.getElementById("formFields");wrap.innerHTML="";
+    lineMembersSelection=new Set(Array.isArray(record?.membros)?record.membros.map(String):[]);
+    const basic=document.createElement("div");basic.className="wide";
+    basic.innerHTML='<label for="field_nome">Nome da line</label><input id="field_nome" name="nome" required placeholder="Ex.: Line principal">';
+    wrap.appendChild(basic);
+    const leaderBox=document.createElement("div");leaderBox.className="wide";
+    leaderBox.innerHTML='<label for="field_lider">Líder da line</label><select id="field_lider" name="lider"><option value="">Selecione o líder</option></select>';
+    wrap.appendChild(leaderBox);
+    const desc=document.createElement("div");desc.className="wide";
+    desc.innerHTML='<label for="field_descricao">Descrição</label><textarea id="field_descricao" name="descricao" placeholder="Informações sobre esta line"></textarea>';
+    wrap.appendChild(desc);
+    if(record){
+      document.getElementById("field_nome").value=record.nome||"";
+      document.getElementById("field_descricao").value=record.descricao||"";
+    }
+    const builder=document.createElement("div");builder.className="wide";
+    builder.innerHTML='<div class="line-builder"><div class="line-box"><h4>Membros desta line <span class="line-count" id="lineSelectedCount">0</span></h4><p class="hint">Jogadores que já fazem parte desta equipe.</p><div class="member-list" id="lineSelectedList"></div></div><div class="line-box"><h4>Sem line <span class="line-count" id="lineAvailableCount">0</span></h4><p class="hint">Toque em adicionar para incluir o jogador.</p><div class="member-list" id="lineAvailableList"></div></div></div><div class="line-box" style="margin-top:14px"><h4>Em outras lines</h4><p class="hint">Esses jogadores já estão vinculados a outra equipe. Remova-os de lá antes de transferir.</p><div class="member-list" id="lineBusyList"></div></div>';
+    wrap.appendChild(builder);
+    try{
+      const [mr,lr]=await Promise.all([
+        db.from("membros_havoc").select("id,nick,ativo").eq("ativo",true).order("nick"),
+        db.from("lines_havoc").select("id,nome,membros").order("nome")
+      ]);
+      if(mr.error)throw mr.error;if(lr.error)throw lr.error;
+      lineMembersCache=mr.data||[];linesCache=lr.data||[];
+      const leader=document.getElementById("field_lider");
+      lineMembersCache.forEach(m=>{const o=document.createElement("option");o.value=m.nick;o.textContent=m.nick;leader.appendChild(o)});
+      if(record?.lider)leader.value=record.lider;
+      const ownerByMember=new Map();
+      linesCache.forEach(line=>(Array.isArray(line.membros)?line.membros:[]).forEach(id=>{if(String(id)!==String(record?.id))ownerByMember.set(String(id),line.nome)}));
+      const selected=document.getElementById("lineSelectedList"),available=document.getElementById("lineAvailableList"),busy=document.getElementById("lineBusyList");
+      function paint(){
+        selected.innerHTML="";available.innerHTML="";busy.innerHTML="";
+        let availableCount=0,busyCount=0;
+        lineMembersSelection.forEach(id=>{
+          const m=lineMembersCache.find(x=>String(x.id)===String(id));if(!m)return;
+          const item=document.createElement("div");item.className="member-chip";
+          const name=document.createElement("span");name.textContent=m.nick;
+          const remove=document.createElement("button");remove.type="button";remove.textContent="Remover";remove.onclick=()=>{lineMembersSelection.delete(String(m.id));paint()};
+          item.append(name,remove);selected.appendChild(item);
+        });
+        lineMembersCache.forEach(m=>{
+          const id=String(m.id);
+          if(lineMembersSelection.has(id))return;
+          if(ownerByMember.has(id)){
+            busyCount++;const item=document.createElement("div");item.className="member-option member-locked";
+            const name=document.createElement("span");name.textContent=m.nick+" · "+ownerByMember.get(id);item.appendChild(name);busy.appendChild(item);
+          }else{
+            availableCount++;const item=document.createElement("div");item.className="member-option";
+            const name=document.createElement("span");name.textContent=m.nick;
+            const add=document.createElement("button");add.type="button";add.className="btn";add.textContent="Adicionar";add.style.marginLeft="auto";add.style.padding="7px 10px";add.style.fontSize=".72rem";
+            add.onclick=()=>{lineMembersSelection.add(id);paint()};
+            item.append(name,add);available.appendChild(item);
+          }
+        });
+        document.getElementById("lineSelectedCount").textContent=String(lineMembersSelection.size);
+        document.getElementById("lineAvailableCount").textContent=String(availableCount);
+        if(!selected.children.length)selected.innerHTML='<p class="muted" style="font-size:.8rem">Nenhum membro adicionado ainda.</p>';
+        if(!availableCount)available.innerHTML='<p class="muted" style="font-size:.8rem">Não há membros disponíveis.</p>';
+        if(!busyCount)busy.innerHTML='<p class="muted" style="font-size:.8rem">Nenhum membro em outra line.</p>';
+      }
+      paint();
+    }catch(error){
+      const msg=document.createElement("p");msg.className="status";msg.textContent="Não foi possível carregar os membros: "+error.message;builder.appendChild(msg);
+    }
   }
   function renderTable(s){
     document.getElementById("tableHead").innerHTML="<tr>"+s.columns.map(c=>"<th>"+c.replaceAll("_"," ")+"</th>").join("")+"<th>Ações</th></tr>";
@@ -217,15 +290,26 @@ input:hover,select:hover,textarea:hover{border-color:#59677c}
       const actions=document.createElement("td");const edit=document.createElement("button");edit.className="btn ghost";edit.textContent="Editar";edit.style.marginRight="6px";edit.onclick=()=>editRecord(s,r);
       const del=document.createElement("button");del.className="btn danger";del.textContent="Excluir";del.onclick=()=>deleteRecord(s,r.id);actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr)});
   }
-  function editRecord(s,r){editingId=r.id;document.getElementById("formTitle").textContent="Editar registro";s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);if(el)el.value=String(r[f.name]??"")});window.scrollTo({top:0,behavior:"smooth"})}
+  function editRecord(s,r){
+    editingId=r.id;document.getElementById("formTitle").textContent="Editar registro";
+    if(currentPage==="lines"){renderLineBuilder(r);document.getElementById("field_nome").value=r.nome||"";document.getElementById("field_descricao").value=r.descricao||""}
+    else s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);if(el)el.value=String(r[f.name]??"")});
+    window.scrollTo({top:0,behavior:"smooth"})
+  }
   async function deleteRecord(s,id){if(!db||!id)return;const isMember=s.table==="membros_havoc";if(!confirm(isMember?"Remover este membro do site? Ele deixará de aparecer no elenco público e será movido para Membros removidos no painel de inscrições.":"Excluir este registro? Esta ação não pode ser desfeita."))return;const result=isMember?await db.from(s.table).update({ativo:false}).eq("id",id):await db.from(s.table).delete().eq("id",id);if(result.error){setStatus("formStatus",result.error.message);return}setStatus("formStatus",isMember?"Membro removido do site e movido para Membros removidos.":"Registro excluído.",true);await loadRecords(currentPage);if(isMember)await refreshCounts()}
   document.getElementById("recordForm").addEventListener("submit",async e=>{
     e.preventDefault();const s=schemas[currentPage];if(!db){setStatus("formStatus","Conecte o Supabase antes de salvar registros.");return}
-    const payload={};s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);let v=el.value;if(f.name==="ativo"||f.name==="publicado")v=v==="true";if(f.type==="number")v=v===""?null:Number(v);payload[f.name]=v});
+    const payload={};
+    if(currentPage==="lines"){
+      payload.nome=document.getElementById("field_nome").value.trim();
+      payload.lider=document.getElementById("field_lider").value;
+      payload.descricao=document.getElementById("field_descricao").value.trim();
+      payload.membros=Array.from(lineMembersSelection);
+    }else s.fields.forEach(f=>{const el=document.getElementById("field_"+f.name);let v=el.value;if(f.name==="ativo"||f.name==="publicado")v=v==="true";if(f.type==="number")v=v===""?null:Number(v);payload[f.name]=v});
     const query=editingId?db.from(s.table).update(payload).eq("id",editingId):db.from(s.table).insert(payload);const {error}=await query;
-    if(error){setStatus("formStatus",error.message);return}setStatus("formStatus","Registro salvo com sucesso.",true);e.target.reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";loadRecords(currentPage);
+    if(error){setStatus("formStatus",error.message);return}setStatus("formStatus","Registro salvo com sucesso.",true);e.target.reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";if(currentPage==="lines")renderFields(s);loadRecords(currentPage);
   });
-  document.getElementById("cancelEdit").addEventListener("click",()=>{document.getElementById("recordForm").reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";setStatus("formStatus","")});
+  document.getElementById("cancelEdit").addEventListener("click",()=>{document.getElementById("recordForm").reset();editingId=null;document.getElementById("formTitle").textContent="Adicionar registro";setStatus("formStatus","");if(currentPage==="lines")renderFields(schemas.lines)});
   document.getElementById("filterInput").addEventListener("input",()=>renderRows(schemas[currentPage]));
   async function refreshCounts(){
     if(!db)return;for(const [key,s] of Object.entries(schemas)){const {count}=await db.from(s.table).select("*",{count:"exact",head:true});const el=document.getElementById("count"+key[0].toUpperCase()+key.slice(1));if(el)el.textContent=count??"—"}
